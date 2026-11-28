@@ -32,12 +32,13 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.view.View.OnClickListener;
 
-import com.android.internal.util.android.OmniJawsClient;
 
 import com.android.launcher3.LauncherPrefs;
 import com.android.launcher3.R;
 import com.android.launcher3.util.MediaSessionTrackHelper;
 import com.android.launcher3.util.PackageUserKey;
+
+import org.omnirom.omnijaws.client.OmniJawsClient;
 
 import java.util.ArrayList;
 import java.util.Collections;
