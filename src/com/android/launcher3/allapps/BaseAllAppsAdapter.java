@@ -48,6 +48,7 @@ import com.android.launcher3.folder.FolderIcon;
 import com.android.launcher3.model.data.AppInfo;
 import com.android.launcher3.model.data.FolderInfo;
 import com.android.launcher3.popup.PopupContainerWithArrow;
+import com.android.launcher3.secondarydisplay.SecondaryDisplayLauncher;
 import com.android.launcher3.touch.CustomActionsListener;
 import com.android.launcher3.views.ActivityContext;
 
@@ -200,6 +201,8 @@ public abstract class BaseAllAppsAdapter
     protected final OnLongClickListener mOnIconLongClickListener;
     protected final CustomActionsListener mIconCustomActionsListener;
     protected final int mTextColor;
+    // App drawer only mode draws the drawer straight over the wallpaper, so use home screen labels.
+    private final boolean mUseWorkspaceLabelStyle;
     protected OnFocusChangeListener mIconFocusListener;
 
     public BaseAllAppsAdapter(ActivityContext activityContext, LayoutInflater inflater,
@@ -209,6 +212,8 @@ public abstract class BaseAllAppsAdapter
         mLayoutInflater = inflater;
 
         mTextColor = AppDrawerStyle.getContentColor(activityContext.asContext());
+        mUseWorkspaceLabelStyle = activityContext instanceof SecondaryDisplayLauncher sdl
+                && sdl.isOnlyAppDrawer();
 
         mOnIconClickListener = mActivityContext.getItemOnClickListener();
         mOnIconLongClickListener = mActivityContext.getAllAppsItemLongClickListener();
@@ -261,7 +266,10 @@ public abstract class BaseAllAppsAdapter
                 });
                 return new ViewHolder(icon);
             case VIEW_TYPE_EMPTY_SEARCH:
-                return new ViewHolder(mLayoutInflater.inflate(R.layout.all_apps_empty_search,
+                return new ViewHolder(mLayoutInflater.inflate(
+                        mUseWorkspaceLabelStyle
+                                ? R.layout.all_apps_empty_search_workspace
+                                : R.layout.all_apps_empty_search,
                         parent, false));
             case VIEW_TYPE_ALL_APPS_DIVIDER, VIEW_TYPE_PRIVATE_SPACE_SYS_APPS_DIVIDER:
                 return new ViewHolder(mLayoutInflater.inflate(
@@ -301,8 +309,12 @@ public abstract class BaseAllAppsAdapter
                 AdapterItem adapterItem = mApps.getAdapterItems().get(position);
                 BubbleTextView icon = (BubbleTextView) holder.itemView;
                 icon.reset();
-                icon.setTextColor(mTextColor);
-                if (AppDrawerStyle.isHorizontalList(getDrawerStyle())) {
+                final boolean horizontalList = AppDrawerStyle.isHorizontalList(getDrawerStyle());
+                if (!mUseWorkspaceLabelStyle || horizontalList) {
+                    // Workspace styled labels keep their home screen color from the layout.
+                    icon.setTextColor(mTextColor);
+                }
+                if (horizontalList) {
                     // Guard against views that were inflated for the grid (e.g. recycled).
                     applyHorizontalListLayout(icon);
                 }
@@ -412,8 +424,15 @@ public abstract class BaseAllAppsAdapter
         if (horizontalList) {
             layout = R.layout.all_apps_icon_horizontal_list;
         } else {
-            layout = LauncherPrefs.ENABLE_TWOLINE_ALLAPPS_TOGGLE.get(mActivityContext.asContext())
-                    ? R.layout.all_apps_icon_twoline : R.layout.all_apps_icon;
+            final boolean twoLines =
+                    LauncherPrefs.ENABLE_TWOLINE_ALLAPPS_TOGGLE.get(mActivityContext.asContext());
+            if (mUseWorkspaceLabelStyle) {
+                layout = twoLines
+                        ? R.layout.all_apps_icon_workspace_twoline
+                        : R.layout.all_apps_icon_workspace;
+            } else {
+                layout = twoLines ? R.layout.all_apps_icon_twoline : R.layout.all_apps_icon;
+            }
         }
         BubbleTextView icon = (BubbleTextView) mLayoutInflater.inflate(
                 layout, parent, false);

@@ -16,6 +16,7 @@
 package com.android.launcher3.icons;
 
 import android.content.Context;
+import android.content.res.AssetManager;
 import android.content.res.Resources;
 import android.content.res.XmlResourceParser;
 import android.text.TextUtils;
@@ -50,6 +51,7 @@ public class LauncherIconProvider extends IconProvider {
     private static final Map<String, ThemeData> DISABLED_MAP = Collections.emptyMap();
 
     private Map<String, ThemeData> mThemedIconMap;
+    private AssetManager mThemedIconMapAssets;
 
     protected final ThemeManager mThemeManager;
 
@@ -76,11 +78,14 @@ public class LauncherIconProvider extends IconProvider {
     }
 
     private Map<String, ThemeData> getThemedIconMap() {
-        if (mThemedIconMap != null) {
-            return mThemedIconMap;
-        }
-        ArrayMap<String, ThemeData> map = new ArrayMap<>();
         Resources res = mContext.getResources();
+        Map<String, ThemeData> cached = mThemedIconMap;
+        if (cached != null
+                && (cached == DISABLED_MAP || mThemedIconMapAssets == res.getAssets())) {
+            return cached;
+        }
+        AssetManager assets = res.getAssets();
+        ArrayMap<String, ThemeData> map = new ArrayMap<>();
         boolean useLawn = LauncherPrefs.GRAYSCALE_ICON_MAP_LAWN.get(mContext);
         int mapRes = useLawn ? R.xml.grayscale_icon_map_lawn : R.xml.grayscale_icon_map_stock;
         try (XmlResourceParser parser = res.getXml(mapRes)) {
@@ -105,7 +110,8 @@ public class LauncherIconProvider extends IconProvider {
         } catch (Exception e) {
             Log.e(TAG, "Unable to parse icon map", e);
         }
+        mThemedIconMapAssets = assets;
         mThemedIconMap = map;
-        return mThemedIconMap;
+        return map;
     }
 }
