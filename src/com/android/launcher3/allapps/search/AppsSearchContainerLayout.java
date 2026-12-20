@@ -245,7 +245,7 @@ public class AppsSearchContainerLayout extends ExtendedEditText
                                             "com.google.android.googlequicksearchbox.MUSIC_SEARCH");
                                     voiceIntent.setPackage(Utilities.GSA_PACKAGE);
                                 } else {
-                                    voiceIntent.setAction(Intent.ACTION_VOICE_COMMAND);
+                                    voiceIntent.setAction(Intent.ACTION_VOICE_ASSIST);
                                     if (Utilities.isGSAEnabled(getContext())) {
                                         voiceIntent.setPackage(Utilities.GSA_PACKAGE);
                                     }
@@ -326,7 +326,7 @@ public class AppsSearchContainerLayout extends ExtendedEditText
                                             "com.google.android.googlequicksearchbox.MUSIC_SEARCH");
                                     voiceIntent.setPackage(Utilities.GSA_PACKAGE);
                                 } else {
-                                    voiceIntent.setAction(Intent.ACTION_VOICE_COMMAND);
+                                    voiceIntent.setAction(Intent.ACTION_VOICE_ASSIST);
                                     if (Utilities.isGSAEnabled(getContext())) {
                                         voiceIntent.setPackage(Utilities.GSA_PACKAGE);
                                     }
